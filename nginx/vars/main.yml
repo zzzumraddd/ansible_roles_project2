@@ -1,0 +1,28 @@
+---
+# vars file for nginx
+
+nginx_packages:
+  - nginx
+
+nginx_template_src: /home/ansible/hw3/nginx/templates/nginx.j2
+
+nginx_user: "{{ 'www-data' if ansible_os_family == 'Debian' else 'nginx' }}"
+
+
+nginx_conf_dir: /etc/nginx
+nginx_sites_available: /etc/nginx/sites-available
+nginx_sites_enabled: /etc/nginx/sites-enabled
+nginx_log_dir: /var/log/nginx
+
+nginx_worker_processes: auto
+nginx_worker_connections: 1024
+nginx_keepalive_timeout: 65
+nginx_client_max_body_size: 20M
+
+nginx_server_name: localhost
+nginx_listen_port: 80
+nginx_root_dir: /var/www/html
+nginx_index_files:
+  - index.html
+  - index.htm
+  - index.nginx-debian.html

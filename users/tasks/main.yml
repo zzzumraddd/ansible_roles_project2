@@ -1,0 +1,10 @@
+---
+
+- name: Create admin users
+  import_tasks: admin_users.yml
+
+- name: Create regular user
+  import_tasks: regular_users.yml
+
+- name: Create monitor user 
+  import_tasks: monitor_users.yml

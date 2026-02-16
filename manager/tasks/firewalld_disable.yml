@@ -1,0 +1,17 @@
+---
+- name: Check if Firewalld configuration file exists
+  ansible.builtin.stat:
+    path: /etc/firewalld/firewalld.conf
+  register: firewalld_config
+
+- name: Disable Firwalld 
+  ansible.builtin.firewalld:
+    state: disabled
+  when: firewalld_config.stat.exists and (firewalld_enabled | default(true))
+
+- name: Ensure Firewalld is disabled on boot
+  ansible.builtin.systemd:
+    name: firewalld
+    enabled: no
+    state: stopped
+  when: firewalld_config.stat.exists and (firewalld_enabled | default(true))

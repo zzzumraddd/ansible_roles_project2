@@ -1,0 +1,16 @@
+---
+
+- name: Setup Infrastructure
+  hosts: all
+  become: yes
+  gather_facts: yes
+
+    
+
+
+  roles:
+    - { role: manager , tags: manager }
+    - { role: users , tags: users  }
+    - { role: zsh , tags: zsh  }
+    - { role: timesync , tags: timesync  }
+    

@@ -1,0 +1,17 @@
+export ZSH="$HOME/.oh-my-zsh"
+ZSH_THEME={{ zsh_theme }}
+
+plugins=(
+  git
+  zsh-autosuggestions
+  zsh-syntax-highlighting
+)
+
+source $ZSH/oh-my-zsh.sh
+
+# Optional extras
+export PATH=$HOME/bin:/usr/local/bin:$PATH
+# BEGIN ANSIBLE MANAGED BLOCK for ZSH plugins
+source $ZSH/custom/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+source $ZSH/custom/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+# END ANSIBLE MANAGED BLOCK for ZSH plugins

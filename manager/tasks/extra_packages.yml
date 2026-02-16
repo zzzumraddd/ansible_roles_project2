@@ -1,0 +1,25 @@
+---
+
+- name: Install extra packages
+  ansible.builtin.package:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ packages }}"
+      
+- name: Verify installation of extra packages
+  command: "{{ item }} --version"
+  register: package_check
+  ignore_errors: true
+  loop: "{{ packages }}"
+
+
+
+
+    
+
+
+
+
+
+
+

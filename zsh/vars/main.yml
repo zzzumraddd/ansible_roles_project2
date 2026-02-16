@@ -1,0 +1,10 @@
+---
+# vars file for zsh
+
+zsh_users:
+  - adkham
+  - zumrad
+  - bob
+  - john
+
+zsh_theme: "dieter"

@@ -1,0 +1,11 @@
+---
+- name: Gather facts about the system
+  ansible.builtin.setup:
+
+- name: Gather facts about os-version and release
+  ansible.builtin.set_fact:
+    os_version: "{{ ansible_distribution_version }}"
+    os_release: "{{ ansible_distribution_release }}"
+
+
+

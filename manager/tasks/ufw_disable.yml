@@ -1,0 +1,17 @@
+---
+- name: Check if UFW configuration file exists
+  ansible.builtin.stat:
+    path: /etc/ufw/ufw.conf
+  register: ufw_config
+
+- name: Disable UFW firewall
+  ansible.builtin.ufw:
+    state: disabled
+  when: ufw_config.stat.exists and (ufw_enabled | default(true))
+
+- name: Ensure UFW is disabled on boot
+  ansible.builtin.systemd:
+    name: ufw
+    enabled: no
+    state: stopped
+  when: ufw_config.stat.exists and (ufw_enabled | default(true))

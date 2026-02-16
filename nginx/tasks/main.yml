@@ -1,0 +1,17 @@
+---
+# tasks file for nginx
+  
+    - name: Install NGINX 
+      ansible.builtin.package:
+        name: nginx
+        state: present
+
+
+    - name: Deploy nginx config from template
+      template:
+        src: "{{ nginx_template_src }}"
+        dest: /etc/nginx/nginx.conf
+      notify:
+        - restart nginx
+        
+

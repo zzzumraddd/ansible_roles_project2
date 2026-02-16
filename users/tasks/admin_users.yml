@@ -1,0 +1,35 @@
+- name: Create admin users and add to groups
+  ansible.builtin.user:
+    name: "{{ admin.username }}"
+    uid: "{{ admin.id }}"
+    password: "{{ admin.password | password_hash('sha512') }}"
+    shell: /bin/bash
+    state: present
+    create_home: yes
+    groups: "{{ 'sudo' if ansible_os_family == 'Debian' else 'wheel' }}"
+    append: yes
+    generate_ssh_key: yes
+    ssh_key_bits: 2048
+    ssh_key_file: .ssh/id_rsa
+  loop: "{{ admin_users }}"
+  loop_control:
+    loop_var: admin
+
+- name: Add SSH authorized keys for admin users
+  ansible.posix.authorized_key:
+    user: "{{ admin.username }}"
+    state: present
+    key: "{{ admin.ssh_public_key }}"
+    exclusive: no
+  loop: "{{ admin_users }}"
+  loop_control:
+    loop_var: admin
+  when: admin.ssh_public_key is defined
+
+- name: Ensure the group has sudo privileges without password
+  ansible.builtin.lineinfile:
+    path: /etc/sudoers
+    state: present
+    regexp: "^%{{ 'sudo' if ansible_os_family == 'Debian' else 'wheel' }}"
+    line: "%{{ 'sudo' if ansible_os_family == 'Debian' else 'wheel' }} ALL=(ALL) NOPASSWD: ALL"
+    validate: '/usr/sbin/visudo -cf %s'

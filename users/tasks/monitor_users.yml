@@ -1,0 +1,23 @@
+---
+- name: Create the monitor user
+  ansible.builtin.user:
+    name: bob
+    shell: /bin/bash
+    create_home: yes
+    password: "{{ 'bob01' | ansible.builtin.password_hash('sha512') }}"
+    uid: 5000
+    generate_ssh_key: yes
+    ssh_key_bits: 2048
+    ssh_key_file: .ssh/id_rsa
+    state: present
+
+- name: Allow 'bob' to check 'my-service' status without a password
+  community.general.sudoers:
+    name: allow-bob-my-service
+    user: bob
+    commands:
+      - '/bin/systemctl status my-service.service'
+      - '/bin/systemctl show my-service.service'
+      - '/bin/systemctl is-active my-service.service'
+    nopassword: true
+    state: present

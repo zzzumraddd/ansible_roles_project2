@@ -1,0 +1,30 @@
+---
+- name: Check OS version and release
+  import_tasks: os-version-and-release.yml
+  
+- name: Update package cache
+  import_tasks: update_cache.yml
+
+- name: Install required packages
+  import_tasks: extra_packages.yml
+
+- name: Configure NGINX
+  import_role:
+    name: nginx
+
+- name: Change Host
+  import_tasks: changing_hostname.yml
+
+#- name: Disable SELinux
+#  import_tasks: selinux_state.yml
+
+- name: Disable Firewall rules on "Debian" and "RedHat"
+  import_tasks: ufw_disable.yml
+  when: ansible_facts['os_family'] == "Debian"
+  
+- name: Disable Firewall rules on "Debian" and "RedHat"
+  import_tasks: firewalld_disable.yml
+  when: ansible_facts['os_family'] == "RedHat"
+  
+
+  

@@ -1,0 +1,72 @@
+---
+- name: Set timezone to Asia/Tashkent
+  community.general.timezone:
+    name: Asia/Tashkent
+
+- name: Install systemd-timesyncd
+  ansible.builtin.package:
+    name: systemd-timesyncd
+    state: present
+    update_cache: yes
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Install chrony
+  ansible.builtin.package:
+    name: chrony
+    state: present
+    update_cache: yes
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: Configure timesyncd
+  ansible.builtin.copy:
+    dest: /etc/systemd/timesyncd.conf
+    content: |
+      [Time]
+      NTP=uz.pool.ntp.org
+      FallbackNTP=0.pool.ntp.org 1.pool.ntp.org
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart timesyncd
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Configure chrony
+  ansible.builtin.copy:
+    dest: /etc/chrony.conf
+    content: |
+      server uz.pool.ntp.org iburst
+      server 0.pool.ntp.org iburst
+      server 1.pool.ntp.org iburst
+      server 2.pool.ntp.org iburst
+      driftfile /var/lib/chrony/drift
+      makestep 1.0 3
+      rtcsync
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart chronyd
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: Enable and start timesyncd
+  ansible.builtin.service:
+    name: systemd-timesyncd
+    state: started
+    enabled: yes
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Enable and start chronyd
+  ansible.builtin.service:
+    name: chronyd
+    state: started
+    enabled: yes
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: Enable NTP synchronization on Debian
+  ansible.builtin.command: timedatectl set-ntp true
+  changed_when: false
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Force time synchronization on RedHat
+  ansible.builtin.command: chronyc makestep
+  changed_when: false
+  when: ansible_facts['os_family'] == 'RedHat'

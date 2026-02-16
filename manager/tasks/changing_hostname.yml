@@ -1,0 +1,7 @@
+---
+
+- name: Change hostname
+  ansible.builtin.hostname:
+    name: "{{ item.new_name }}"
+  when: "{{ ansible_hostname == item.host }}"
+  with_items: "{{ hostinfo }}"

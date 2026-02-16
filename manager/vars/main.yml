@@ -1,0 +1,35 @@
+---
+# vars file for manager
+
+
+
+packages:
+  - git
+  - curl
+  - vim
+  - telnet
+
+hostinfo:
+   - host: centos1
+     new_name: centos_first
+
+   - host: centos2
+     new_name: centos_second
+  
+   - host: centos3
+     new_name: centos_third
+
+   - host: ubuntu1
+     new_name: ubuntu_first 
+
+   - host: ubuntu2
+     new_name: ubuntu_second
+
+   - host: ubuntu3
+     new_name: ubuntu_third
+
+
+     
+
+
+

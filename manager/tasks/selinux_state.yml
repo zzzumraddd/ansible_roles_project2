@@ -1,0 +1,46 @@
+---
+
+- name: Check if SELinux config file exists
+  ansible.builtin.stat:
+    path: /etc/selinux/config
+  register: selinux_config
+
+- name: Install SELinux python bindings (Ubuntu)
+  ansible.builtin.apt:
+    name: python3-selinux
+    state: present
+    update_cache: yes
+  when: 
+    - ansible_facts['os_family'] == 'Debian'
+    - selinux_config.stat.exists
+
+- name: Install SELinux python bindings (CentOS/RHEL)
+  ansible.builtin.yum:
+    name: python3-libselinux
+    state: present
+  when: 
+    - ansible_facts['os_family'] == 'RedHat'
+    - selinux_config.stat.exists
+
+- name: Force refresh connection to pick up new python libs
+  ansible.builtin.meta: reset_connection
+  when: selinux_config.stat.exists
+
+- name: Disable SELinux
+  ansible.posix.selinux:
+    state: disabled
+  register: selinux_result
+  when: selinux_config.stat.exists and ansible_facts.selinux.status != "disabled"
+
+- name: Reboot immediately if SELinux state changed
+  ansible.builtin.reboot:
+    msg: "Rebooting machine due to SELinux enforcement"
+    connect_timeout: 10
+    reboot_timeout: 600
+    pre_reboot_delay: 0
+    post_reboot_delay: 60
+    test_command: uptime
+  when: 
+    - selinux_config.stat.exists
+    - selinux_result.changed
+    - selinux_result is defined

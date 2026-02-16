@@ -1,0 +1,15 @@
+---
+# vars file for users
+
+admin_users:
+  - username: adkham
+    id: 5001
+    password: adkham01
+  - username: john
+    id: 5002
+    password: john01
+
+regular_user:
+  name: zumrad
+  id: 5003
+  password: zumrad01

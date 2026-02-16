@@ -1,0 +1,9 @@
+---
+
+- name: Enable NTP synchronization
+  ansible.builtin.command: timedatectl set-ntp true
+  become: true
+
+- name: Check timedatectl status
+  ansible.builtin.command: timedatectl status
+  register: timedatectl_status
